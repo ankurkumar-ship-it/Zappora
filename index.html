@@ -409,12 +409,6 @@
       <div class="sec-tab" id="tab-RECENT" onclick="setSectionTab('RECENT')">Recently Viewed</div>
     </div>
 
-    <div class="category-pills">
-      <div class="pill active" id="pill-ALL" onclick="setCategory('ALL')">All Formats</div>
-      <div class="pill" id="pill-Game" onclick="setCategory('Game')">Games</div>
-      <div class="pill" id="pill-App" onclick="setCategory('App')">Apps</div>
-    </div>
-
     <div class="category-pills" id="platformPills">
       <div class="pill active" id="plat-ALL" onclick="setPlatformFilter('ALL')">All Platforms</div>
       <div class="pill" id="plat-Android" onclick="setPlatformFilter('Android')">Android</div>
@@ -1536,9 +1530,6 @@
       const savedCat = localStorage.getItem("zappora_default_cat");
       if (savedCat && ["ALL", "Game", "App"].includes(savedCat)) {
         document.getElementById("categoryFilter").value = savedCat;
-        document.querySelectorAll(".pill").forEach(p => p.classList.remove("active"));
-        const pEl = document.getElementById("pill-" + savedCat);
-        if (pEl) pEl.classList.add("active");
       }
 
       const cached = localStorage.getItem("zappora_catalog_cache");
@@ -2006,9 +1997,6 @@
     
     window.setCategory = (cat) => {
       document.getElementById("categoryFilter").value = cat;
-      document.querySelectorAll(".category-pills:not(#platformPills) .pill")
-      const activePill = document.getElementById("pill-" + cat);
-      if (activePill) activePill.classList.add("active");
       window.resetAndFilter();
     };
 
