@@ -2181,7 +2181,50 @@
         `;
       }).join("");
     }
+    
+    async function loadModalScreenshots(app) {
+      const ssWrapper = document.getElementById("mScreenshotsWrapper");
+      const ssList = document.getElementById("mScreenshotsList");
+      ssList.innerHTML = "";
 
+      let shots = parseScreenshotsList(app._loadedScreenshots || app.screenshots);
+
+      if (shots.length === 0 && !app._shotsChecked) {
+        ssWrapper.style.display = "block";
+        ssList.innerHTML = '<span style="font-size:0.8rem;color:var(--muted);">Loading screenshots...</span>';
+        try {
+          const mediaSnap = await getDoc(doc(db, "app_media", app.id));
+          if (mediaSnap.exists() && mediaSnap.data().screenshots) {
+            shots = parseScreenshotsList(mediaSnap.data().screenshots);
+          } else {
+            const appSnap = await getDoc(doc(db, "apps", app.id));
+            if (appSnap.exists() && appSnap.data().screenshots) {
+              shots = parseScreenshotsList(appSnap.data().screenshots);
+            }
+          }
+        } catch (e) {}
+        app._loadedScreenshots = shots;
+        app._shotsChecked = true;
+      }
+
+      if (!currentModalApp || currentModalApp.id !== app.id) return;
+
+      ssList.innerHTML = "";
+      if (shots.length > 0) {
+        ssWrapper.style.display = "block";
+        shots.forEach(validImg => {
+          const img = document.createElement("img");
+          img.src = validImg;
+          img.loading = "lazy";
+          img.className = "screenshot-item";
+          img.onclick = () => window.openLightbox(validImg);
+          ssList.appendChild(img);
+        });
+      } else {
+        ssWrapper.style.display = "none";
+      }
+    }
+    
     window.openModal = (id) => {
       const app = activeCatalog.find(item => item.id === id);
       if (!app) return;
@@ -2258,24 +2301,7 @@
         vhSec.style.display = "none";
       }
 
-      const ssWrapper = document.getElementById("mScreenshotsWrapper");
-      const ssList = document.getElementById("mScreenshotsList");
-      ssList.innerHTML = "";
-      const parsedShots = parseScreenshotsList(app.screenshots);
-
-      if (parsedShots.length > 0) {
-        ssWrapper.style.display = "block";
-        parsedShots.forEach(validImg => {
-          const img = document.createElement("img");
-          img.src = validImg;
-          img.loading = "lazy";
-          img.className = "screenshot-item";
-          img.onclick = () => window.openLightbox(validImg);
-          ssList.appendChild(img);
-        });
-      } else {
-        ssWrapper.style.display = "none";
-      }
+      loadModalScreenshots(app);
 
       const notesSec = document.getElementById("mNotesSection");
       if (app.releaseNotes && app.releaseNotes.trim() !== "") {
