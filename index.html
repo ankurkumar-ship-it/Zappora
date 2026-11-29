@@ -342,6 +342,10 @@
     .ver-history-head { display:flex; justify-content:space-between; align-items:center; margin-bottom:3px; }
     .ver-history-head strong { color:var(--txt); font-size:0.82rem; }
     .ver-history-head span { color:var(--muted); font-size:0.72rem; }
+    .qr-download-box { display:none; align-items:center; gap:14px; background:var(--bg); border:1px solid var(--bdr); border-radius:12px; padding:12px 14px; margin-bottom:18px; }
+    .qr-download-box img { width:84px; height:84px; border-radius:8px; background:#fff; padding:4px; border:1px solid var(--bdr); flex-shrink:0; }
+    .qr-download-info strong { display:block; font-size:0.86rem; color:var(--txt); margin-bottom:3px; }
+    .qr-download-info span { display:block; font-size:0.76rem; color:var(--muted); line-height:1.4; }
   </style>
 </head>
 <body>
@@ -714,6 +718,14 @@
       </div>
 
       <div id="mPlatformDownloads" class="modal-platforms-box"></div>
+
+      <div id="mQrBox" class="qr-download-box">
+        <img id="mQrImg" src="" alt="Scan QR to Download APK" />
+        <div class="qr-download-info">
+          <strong>Scan to Download on Android</strong>
+          <span>Open your phone camera and scan this QR code to download the APK directly to your mobile device.</span>
+        </div>
+      </div>
 
       <div class="screenshots-wrapper" id="mScreenshotsWrapper" style="display:none;">
         <h4>Preview Screenshots</h4>
@@ -2319,6 +2331,20 @@
        platBox.style.display = "none";
      }
    }
+      const qrBox = document.getElementById("mQrBox");
+      const qrImg = document.getElementById("mQrImg");
+      if (qrBox && qrImg) {
+        const isDesktop = USER_OS !== "Android" && !window.ZapporaOS;
+        if (isDesktop && hasApkM) {
+          const apkDirectUrl = safeUrl(app.downloadUrl, "");
+          qrImg.src = `https://api.qrserver.com/v1/create-qr-code/?size=160x160&margin=6&data=${encodeURIComponent(apkDirectUrl)}`;
+          qrBox.style.display = "flex";
+        } else {
+          qrBox.style.display = "none";
+          qrImg.src = "";
+        }
+      }
+      
       const modalState = getNativeAppActionState(app);
       dlBtn.className = "btn-download " + modalState.extraClass;
       dlBtn.innerText = modalState.label;
