@@ -1560,7 +1560,7 @@
           appleSize: document.getElementById("appAppleSize").value.trim(),
           platforms: platforms,
           webUrl: cleanWebUrl,
-          screenshots: screenshotsArray,
+          screenshots: [],
           releaseNotes: newNotes,
           developerUid: existing ? existing.developerUid : currentUser.uid,
           developerName: finalDevName,
@@ -1572,6 +1572,7 @@
         };
 
         await setDoc(doc(db, "apps", appId), appData);
+        await setDoc(doc(db, "app_media", appId), { screenshots: screenshotsArray, updatedAt: Date.now() });
         lastSubmitTimestamp = Date.now();
         await logAuditAction(existing ? "APP_UPDATE" : "APP_SUBMIT", appId, `${appData.title} v${newVersionName}`);
 
@@ -1636,6 +1637,13 @@
       document.getElementById("appSha256").value = item.sha256 || "";
       document.getElementById("appWebUrl").value = item.webUrl || "";
       document.getElementById("appScreenshots").value = Array.isArray(item.screenshots) ? item.screenshots.join(" | ") : "";
+      if (!document.getElementById("appScreenshots").value) {
+  getDoc(doc(db, "app_media", id)).then(snap => {
+    if (snap.exists() && Array.isArray(snap.data().screenshots)) {
+      document.getElementById("appScreenshots").value = snap.data().screenshots.join(" | ");
+    }
+  }).catch(() => {});
+}
       document.getElementById("appDesc").value = item.desc;
       document.getElementById("appNotes").value = item.releaseNotes || "";
       document.getElementById("appWindowsSha256").value = item.windowsSha256 || "";
