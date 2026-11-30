@@ -1474,7 +1474,10 @@
       btn.disabled = true;
 
       try {
-        const appId = document.getElementById("appId").value.trim().toLowerCase().replace(/[^a-z0-9_-]/g, "_");
+        const idInput = document.getElementById("appId");
+        const appId = idInput.readOnly
+          ? idInput.value.trim()
+          : idInput.value.trim().toLowerCase().replace(/[^a-z0-9_-]/g, "_");
         const existing = allApps.find(a => a.id === appId);
 
         if (existing && !isSuperAdmin && existing.developerUid !== currentUser.uid) {
