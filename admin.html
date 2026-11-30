@@ -685,6 +685,8 @@
     let visibleAppsCache = [];
     let statusFilter = "all";
     let lastSubmitTimestamp = 0;
+    let editingDocId = null;
+    
 
     if (localStorage.getItem("zappora_admin_dark") === "1") {
       document.body.classList.add("dark-mode");
@@ -1182,7 +1184,7 @@
 
         const snap = await getDocs(appsQuery);
         allApps = [];
-        snap.forEach(d => allApps.push(d.data()));
+        snap.forEach(d => allApps.push({ ...d.data(), _docId: d.id }));
 
         visibleAppsCache = allApps;
 
@@ -1443,7 +1445,8 @@
         statusEl.innerText = `Selected: ${file.name} (${sizeInMB})`;
       }
     };
-
+    
+    editingDocId = null;
     window.resetFormState = () => {
       document.getElementById("appForm").reset();
       const idInput = document.getElementById("appId");
@@ -1475,9 +1478,9 @@
 
       try {
         const idInput = document.getElementById("appId");
-        const appId = idInput.readOnly
-          ? idInput.value.trim()
-          : idInput.value.trim().toLowerCase().replace(/[^a-z0-9_-]/g, "_");
+        const appId = editingDocId
+          ? editingDocId
+          : document.getElementById("appId").value.trim().toLowerCase().replace(/[^a-z0-9_-]/g, "_");
         const existing = allApps.find(a => a.id === appId);
 
         if (existing && !isSuperAdmin && existing.developerUid !== currentUser.uid) {
@@ -1620,6 +1623,7 @@
 
     window.populateEdit = (id) => {
       const item = allApps.find(a => a.id === id);
+      editingDocId = item._docId || item.id;
       if (!item) return;
 
       const idInput = document.getElementById("appId");
